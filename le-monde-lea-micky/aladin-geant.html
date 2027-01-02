@@ -1,0 +1,50 @@
+<!doctype html><html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#193f5f"><title>Léa et Micky – Aladin et le géant de la lampe magique</title><link rel="icon" href="icon.png"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="jeddo.css?v=4"></head><body><header><a class="brand" href="jeddo.html#aladin-geant"><span class="logo">✦</span><span>Les histoires de<br><strong>mon Jeddo</strong></span></a></header><main class="jeddo-main jeddo-reader"><a class="back jeddo-back" href="jeddo.html#aladin-geant">‹ Retour aux histoires de Jeddo</a><style>#jeddo-voice [hidden]{display:none!important}</style><section class="panel" id="jeddo-voice" aria-labelledby="voice-title" style="margin:0 0 1rem">
+<h2 id="voice-title">🎙️ L’histoire racontée par Jeddo</h2>
+<p id="voice-status" role="status" aria-live="polite">Ajoute l'enregistrement de Jeddo pour écouter le conte en tournant les pages.</p>
+<audio id="voice-player" controls preload="metadata" playsinline hidden style="display:none;width:100%;margin:12px 0"></audio>
+<div class="tools" style="flex-wrap:wrap">
+<button type="button" class="primary" id="voice-import">🎙️ Ajouter la voix de Jeddo</button>
+<input type="file" id="voice-file" accept="audio/*,.m4a,.mp3,.wav,.aac,.mp4,.ogg,.webm" hidden>
+<button type="button" class="secondary" id="voice-share" hidden>Partager l’enregistrement</button>
+<button type="button" class="secondary" id="voice-download" hidden>Enregistrer l’audio</button>
+<button type="button" class="secondary" id="voice-remove" hidden>Retirer l’audio de cet appareil</button>
+</div>
+<details style="margin-top:12px"><summary>Comment ajouter mon enregistrement ?</summary><ol><li>Dans Dictaphone sur iPhone, ouvre ton enregistrement et touche Partager.</li><li>Choisis Enregistrer dans Fichiers.</li><li>Reviens ici, touche Ajouter la voix de Jeddo, puis sélectionne ce fichier M4A.</li></ol><p>Le fichier reste sur cet appareil, sans être publié sur Internet. Pour écouter sur un autre appareil, partage le fichier audio et importe-le sur cet appareil. Pour que toute la famille l'écoute depuis le lien sans import, il faudra publier séparément l'enregistrement avec ton accord.</p></details>
+</section>
+<section class="panel"><h1>Léa et Micky – Aladin et le géant de la lampe magique</h1><p class="subtitle" id="chapter">Couverture</p><div class="jeddo-page-nav"><button class="secondary" data-step="-1" disabled>‹ Précédente</button><span class="page-status" aria-live="polite">Page 1 sur 12</span><button class="primary" data-step="1">Suivante ›</button></div><a id="zoom" class="jeddo-page-link" href="jeddo-public/aladin-geant/page-01.webp" target="_blank" rel="noopener" aria-label="Agrandir la page"><img id="page" width="1012" height="1432" src="jeddo-public/aladin-geant/page-01.webp" alt="Album photo imaginé : couverture"></a><div class="jeddo-page-nav"><button class="secondary" data-step="-1" disabled>‹ Précédente</button><span class="page-status" aria-live="polite">Page 1 sur 12</span><button class="primary" data-step="1">Suivante ›</button></div><div class="tools album-footer"><a class="secondary" href="pdf-album.html#aladin-geant">Ouvrir le PDF</a><a class="primary" href="pdf-album.html#aladin-geant">⬇ Télécharger le PDF</a><a class="secondary" href="jeddo.html#aladin-geant">‹ Retour aux albums</a></div></section></main><footer>Créé avec amour par <strong>Papi (Jeddo) Ibtissam</strong> ❤️</footer><script>
+'use strict';const titles=["Aladin et le géant de la lampe magique","Une mystérieuse découverte","La lampe se réveille","Le gentil géant","Le tapis volant","La rencontre avec Aladin","La grotte aux trois portes","Les deux premières énigmes","Le trésor le plus précieux","Le secret du sorcier","Les trois vœux magiques","Le retour chez Jeddo"];let p=1;function path(n){return 'jeddo-public/aladin-geant/page-'+String(n).padStart(2,'0')+'.webp'}function draw(scroll){const url=path(p),image=document.getElementById('page');image.src=url;image.alt='Album photo imaginé, page '+p+' : '+titles[p-1];document.getElementById('zoom').href=url;document.getElementById('chapter').textContent=titles[p-1];document.querySelectorAll('.page-status').forEach(e=>e.textContent='Page '+p+' sur '+titles.length);document.querySelectorAll('[data-step]').forEach(e=>e.disabled=(p===1&&Number(e.dataset.step)<0)||(p===titles.length&&Number(e.dataset.step)>0));if(p<titles.length){const im=new Image();im.src=path(p+1)}if(scroll)window.scrollTo({top:0,behavior:'auto'})}document.querySelectorAll('[data-step]').forEach(e=>e.addEventListener('click',()=>{p=Math.max(1,Math.min(titles.length,p+Number(e.dataset.step)));draw(true)}));draw(false);if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script><script>'use strict';
+(()=>{
+const by=id=>document.getElementById(id);
+const input=by('voice-file'),player=by('voice-player'),status=by('voice-status'),
+importBtn=by('voice-import'),shareBtn=by('voice-share'),downloadBtn=by('voice-download'),removeBtn=by('voice-remove');
+const key='album-35-aladin-geant', max=50*1024*1024;
+let active=null, url=null, generation=0, dbPromise;
+const mimeMap={m4a:'audio/mp4',mp4:'audio/mp4',mp3:'audio/mpeg',wav:'audio/wav',aac:'audio/aac',ogg:'audio/ogg',webm:'audio/webm'};
+function db(){if(!dbPromise)dbPromise=new Promise((resolve,reject)=>{
+ if(!window.indexedDB){reject(new Error('Stockage local indisponible'));return}
+ const request=indexedDB.open('jeddo-album-audio',1);
+ request.onupgradeneeded=()=>{if(!request.result.objectStoreNames.contains('recordings'))request.result.createObjectStore('recordings')};
+ request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error);
+ });return dbPromise}
+async function action(mode,op){const d=await db();return new Promise((resolve,reject)=>{let tx=d.transaction('recordings',mode),r;try{r=op(tx.objectStore('recordings'))}catch(e){reject(e);return}tx.oncomplete=()=>resolve(r.result);tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error||new Error('Transaction interrompue'))})}
+function message(s){status.textContent=s}
+function show(data,stored){active=data;player.pause();if(url){URL.revokeObjectURL(url);url=null}player.removeAttribute('src');player.hidden=!data;player.style.display=data?'block':'none';shareBtn.hidden=downloadBtn.hidden=removeBtn.hidden=!data;importBtn.textContent=data?'Remplacer l’enregistrement':'🎙️ Ajouter la voix de Jeddo';
+ if(data){url=URL.createObjectURL(data.blob);player.src=url;message((stored?'Enregistrement disponible sur cet appareil : ':'Enregistrement chargé pour cette session : ')+data.name)}
+ else message('Ajoute l’enregistrement de Jeddo pour écouter le conte en tournant les pages.');
+ player.load();
+}
+function format(file){const ext=file.name.split('.').pop().toLowerCase();return mimeMap[ext]||(/^audio\//i.test(file.type)?file.type:'')}
+importBtn.onclick=()=>input.click();
+input.onchange=async()=>{const file=input.files&&input.files[0];input.value='';if(!file)return;const type=format(file);
+ if(!type||file.size===0||file.size>max){message('Choisis un fichier audio M4A, MP3, WAV, AAC, OGG ou WebM de moins de 50 Mo.');return}
+ const token=++generation;const data={name:file.name,blob:file.slice(0,file.size,type)};show(data,false);
+ try{await action('readwrite',o=>o.put(data,key));if(token===generation)message('Enregistrement enregistré sur cet appareil : '+data.name)}catch(e){if(token===generation)message('Audio chargé, mais la sauvegarde locale a échoué. Enregistre le fichier pour le conserver.')}
+};
+player.addEventListener('error',()=>{if(active)message('Ce format audio ne peut pas être lu sur cet appareil. Essaie un M4A ou MP3.')});
+downloadBtn.onclick=()=>{if(!active||!url)return;const a=document.createElement('a');a.href=url;a.download=active.name;document.body.append(a);a.click();a.remove()};
+shareBtn.onclick=async()=>{if(!active)return;try{const file=new File([active.blob],active.name,{type:active.blob.type});if(navigator.share&&(!navigator.canShare||navigator.canShare({files:[file]}))){await navigator.share({files:[file],title:'La voix de Jeddo — album 35'});return}}catch(e){if(e.name==='AbortError')return}message('Le partage direct n’est pas disponible. Utilise Enregistrer l’audio, puis partage le fichier dans Messages ou WhatsApp.')};
+removeBtn.onclick=async()=>{if(!active||!confirm('Retirer cet enregistrement de cet appareil ? Le fichier original n’est pas supprimé.'))return;const token=++generation;try{await action('readwrite',o=>o.delete(key));if(token===generation)show(null,false)}catch(e){message('Impossible de retirer l’enregistrement enregistré. Réessaie.')}};
+const token=generation;action('readonly',o=>o.get(key)).then(data=>{if(token===generation&&data&&data.blob instanceof Blob)show(data,true)}).catch(()=>{message('Tu peux importer un audio ; le stockage permanent n’est peut-être pas disponible.')});
+})();
+</script></body></html>
